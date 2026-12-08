@@ -1,0 +1,307 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site, heroStats, profile, numbers, cases, brands, logos, arsenal, agents, motion } from '../data/site';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const logoOf = (key: string) => (key ? logos[key] : undefined);
+const plateStyle = (plate: string) =>
+  plate === 'light' || plate === 'dark' ? undefined : `--plate:${plate}`;
+const plateClass = (plate: string) => (plate === 'light' ? 'plate plate--light' : 'plate plate--dark');
+---
+
+<Base>
+  <!-- data-seq = how far through the background film we are when this section reaches the top (0 to 1) -->
+  <section class="hero" id="top" data-seq="0" data-chapter="00 — Target" data-shade="0.12">
+    <div class="hero__inner">
+    <p class="hero__coords" data-intro>
+      <span>{site.coords[0]}</span>
+      <span>{site.coords[1]}</span>
+    </p>
+    <p class="hero__word" aria-hidden="true" data-intro>BEDIER</p>
+
+    <div class="hero__figure" data-intro>
+      <img
+        src="/img/portrait.webp"
+        srcset="/img/portrait-724.webp 724w, /img/portrait.webp 1086w"
+        sizes="(min-width: 64rem) 68vh, 50vh"
+        width="1086"
+        height="1448"
+        alt="Portrait of Mahmoud Bedier"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="reticle" aria-hidden="true">
+        <svg viewBox="0 0 200 200" fill="none" stroke="currentColor">
+          <g class="reticle__outer">
+            <circle cx="100" cy="100" r="98" stroke-width="0.6" stroke-dasharray="2 5"></circle>
+            <path d="M100 0v14M100 186v14M0 100h14M186 100h14" stroke-width="1.2"></path>
+          </g>
+          <g class="reticle__inner">
+            <circle cx="100" cy="100" r="62" stroke-width="0.8"></circle>
+            <path d="M100 30v44M100 126v44M30 100h44M126 100h44" stroke-width="0.8"></path>
+            <circle cx="100" cy="100" r="9" stroke-width="0.8"></circle>
+          </g>
+        </svg>
+        <span class="reticle__tag">TARGET LOCKED</span>
+      </div>
+    </div>
+
+    <div class="hero__scrim"></div>
+
+    <div class="hero__copy">
+      <h1 class="hero__title serif">
+        <span data-intro>I don’t guess.</span>
+        <span data-intro>I <em class="red" style="font-style:normal">target</em>.</span>
+      </h1>
+      <dl class="hero__stats" data-intro>
+        {
+          heroStats.map((s) => (
+            <div>
+              <dd>{s.value}</dd>
+              <dt>{s.label}</dt>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <p class="hero__hint label" data-intro>Scroll — one single shot</p>
+    </div>
+  </section>
+
+  <section class="section" id="profile" data-seq="0.17" data-chapter="01 — Profile">
+    <div class="wrap">
+      <div class="section__head"><span class="label label--red">01</span><span class="label">Profile</span></div>
+      <div class="profile__grid">
+        <h2 class="profile__lead serif" data-reveal>{profile.lead}</h2>
+        <p class="profile__body" data-words>{profile.body}</p>
+      </div>
+      <dl class="facts">
+        {
+          profile.facts.map((f) => (
+            <div data-reveal>
+              <dt class="label">{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="numbers" data-seq="0.27" data-chapter="02 — Numbers">
+    <div class="wrap">
+      <div class="section__head"><span class="label label--red">02</span><span class="label">Numbers</span></div>
+      <h2 class="section__title serif" data-reveal>Targets, <span class="red">hit</span>.</h2>
+      <dl class="numbers__grid" style="margin-top:clamp(2rem,5vh,3.5rem)">
+        {
+          numbers.map((n) => (
+            <div class="num" data-reveal>
+              <dd class="num__value">
+                {n.prefix && <small>{n.prefix.trim()}</small>}
+                {'count' in n ? (
+                  <span data-count={n.count} data-decimals={n.decimals ?? 0}>
+                    {n.count!.toFixed(n.decimals ?? 0)}
+                  </span>
+                ) : (
+                  <span>{n.text}</span>
+                )}
+                {n.suffix}
+              </dd>
+              <dt class="num__label">{n.label}</dt>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section work" id="work" data-seq="0.42" data-chapter="03 — Work">
+    <div class="work__pin">
+      <div class="work__intro wrap">
+        <div class="section__head"><span class="label label--red">03</span><span class="label">Work</span></div>
+        <h2 class="section__title serif" data-reveal style="margin-bottom:clamp(1.5rem,4vh,3rem)">
+          Case files.
+        </h2>
+      </div>
+      <ol class="work__track">
+        {
+          cases.map((c, i) => (
+            <li class="case" data-reveal>
+              <div class="case__top">
+                <span class="label label--red">Case {pad(i + 1)}</span>
+                {logoOf(c.logo) && (
+                  <span class={`case__logo ${plateClass(logoOf(c.logo)!.plate)}`} style={plateStyle(logoOf(c.logo)!.plate)}>
+                    <img
+                      src={`/logos/${logoOf(c.logo)!.file}`}
+                      width={logoOf(c.logo)!.w}
+                      height={logoOf(c.logo)!.h}
+                      alt={`${c.company} logo`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                )}
+              </div>
+              <div class="case__id">
+                <h3 class="case__company">{c.company}</h3>
+                <p class="case__meta">
+                  {c.role} · {c.period}
+                </p>
+                <p class="case__meta">
+                  {c.sector} · {c.place}
+                </p>
+              </div>
+              <div class="case__result">
+                <p class="case__metric">{c.metric}</p>
+                <p class="case__metric-label">{c.metricLabel}</p>
+              </div>
+              <ul class="case__points">
+                {c.points.map((p) => <li>{p}</li>)}
+              </ul>
+              <ul class="tags" aria-label="Platforms">
+                {c.tags.map((t) => <li>{t}</li>)}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="brands" id="brands">
+      <div class="brands__head">
+        <h3 class="label">Brands I’ve worked with</h3>
+        <button class="brands__toggle" id="brands-toggle" type="button" aria-pressed="false">Pause</button>
+      </div>
+      <div class="brands__row">
+        {
+          [0, 1].map((copy) => (
+            <ul class="brands__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+              {brands.map((b) => (
+                <li class="brand-item">
+                  {logoOf(b.logo) ? (
+                    <>
+                      <span class={plateClass(logoOf(b.logo)!.plate)} style={plateStyle(logoOf(b.logo)!.plate)}>
+                        <img
+                          src={`/logos/${logoOf(b.logo)!.file}`}
+                          width={logoOf(b.logo)!.w}
+                          height={logoOf(b.logo)!.h}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </span>
+                      <span class="brand-item__name">{b.name}</span>
+                    </>
+                  ) : (
+                    <span class="plate plate--text">{b.name}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="arsenal" data-seq="0.6" data-chapter="04 — Arsenal">
+    <div class="wrap">
+      <div class="section__head"><span class="label label--red">04</span><span class="label">Arsenal</span></div>
+      <h2 class="section__title serif" data-reveal>The full <span class="red">stack</span>.</h2>
+      <div class="arsenal__grid" style="margin-top:clamp(2rem,5vh,3.5rem)">
+        {
+          arsenal.map((col) => (
+            <div class="arsenal__col" data-reveal>
+              <h3>{col.title}</h3>
+              <ul class="chips">
+                {col.items.map((it) => <li>{it}</li>)}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="agents" data-seq="0.7" data-chapter="05 — AI Agents">
+    <div class="wrap">
+      <div class="section__head"><span class="label label--red">05</span><span class="label">AI Agents</span></div>
+      <h2 class="section__title serif" data-reveal>Agents I <span class="red">build</span>.</h2>
+      <p class="contact__sub" data-reveal style="margin-bottom:clamp(2rem,5vh,3.5rem)">
+        The repeatable parts of performance marketing, handed to AI agents I designed and run every week.
+      </p>
+      <ol class="agents__grid">
+        {
+          agents.map((a, i) => (
+            <li class="agent" data-reveal>
+              <p class="label">
+                <span class="label--red">Agent {pad(i + 1)}</span> · {a.for}
+              </p>
+              <h3 class="agent__name">{a.name}</h3>
+              <p class="agent__does">{a.does}</p>
+              <p class="agent__io">
+                <span>
+                  <b>in&nbsp;&nbsp;→</b> {a.input}
+                </span>
+                <span>
+                  <b>out →</b> {a.output}
+                </span>
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="motion" data-seq="0.82" data-chapter="06 — AI Motion">
+    <div class="wrap">
+      <div class="section__head"><span class="label label--red">06</span><span class="label">AI Motion</span></div>
+      <h2 class="section__title serif" data-reveal style="margin-bottom:clamp(2rem,5vh,3.5rem)">
+        Motion, <span class="red">generated</span>.
+      </h2>
+      <div class="motion__grid">
+        {
+          motion.map((m) => (
+            <figure class="clip" data-reveal>
+              <video muted loop playsinline preload="none" poster={m.poster} data-src={m.src} aria-label={m.title} />
+              <figcaption>
+                <b>{m.title}</b>
+                <span class="label">{m.tag}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+      <p class="motion__note" data-reveal>
+        Ad-ready motion made end to end with AI video models. The film behind this page was generated the same way.
+      </p>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact" data-seq="0.93" data-chapter="07 — Contact" data-shade="0.2">
+    <div class="wrap" style="width:100%">
+      <div class="section__head"><span class="label label--red">07</span><span class="label">Contact</span></div>
+      <h2 class="contact__title serif" data-reveal>Ready to hit <span class="red">yours</span>?</h2>
+      <p class="contact__sub" data-reveal>
+        Tell me the brand, the market and the number you need. I reply on WhatsApp the same day.
+      </p>
+      <div class="contact__actions" data-reveal>
+        <a class="btn btn--red btn--lg" href={site.whatsapp} target="_blank" rel="noopener">
+          <Icon name="whatsapp" />
+          WhatsApp me
+        </a>
+        <a class="btn btn--lg" href={site.phoneHref}>
+          <Icon name="phone" />
+          Call me
+        </a>
+      </div>
+      <p class="contact__phone" data-reveal><a href={site.phoneHref}>{site.phoneDisplay}</a></p>
+      <footer class="foot">
+        <span class="label">© {new Date().getFullYear()} {site.name} · {site.location}</span>
+        <a class="label" href={site.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+      </footer>
+    </div>
+  </section>
+</Base>
