@@ -78,6 +78,10 @@ Which part of the film each section shows is set by the `data-seq` value (0–1)
 
 `public/img/portrait.webp` (and the smaller `portrait-724.webp`) is the real photo with the background removed and a red grade. The reticle is positioned on the eye in `src/styles/global.css` (`.reticle`), so a new photo needs those two numbers adjusted.
 
+### Privacy and data-deletion pages
+
+`public/privacy/index.html` and `public/data-deletion/index.html` are the legal pages of the Hermes Agent tool. They are served at `/privacy/` and `/data-deletion/` because those addresses are registered with Meta. They are plain HTML and are not linked from the portfolio; keep the addresses unchanged.
+
 ## Project layout
 
 ```
