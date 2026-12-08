@@ -1,0 +1,136 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/playfair-display/latin-400.css';
+import '@fontsource/playfair-display/latin-900.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/global.css';
+import { site, nav } from '../data/site';
+import Icon from '../components/Icon.astro';
+import seq from '../data/seq.json';
+
+const ogImage = new URL('/og.jpg', site.url).href;
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: 'Performance Marketing Manager',
+  url: site.url,
+  telephone: site.phoneDisplay,
+  address: { '@type': 'PostalAddress', addressLocality: 'Jeddah', addressCountry: 'SA' },
+  sameAs: [site.linkedin],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{site.title}</title>
+    <meta name="description" content={site.description} />
+    <link rel="canonical" href={site.url} />
+    <meta name="theme-color" content="#050506" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={site.title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:url" content={site.url} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      as="image"
+      href="/img/portrait.webp"
+      imagesrcset="/img/portrait-724.webp 724w, /img/portrait.webp 1086w"
+      imagesizes="(min-width: 64rem) 68vh, 50vh"
+      fetchpriority="high"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // If the main script never starts, show the page anyway.
+      setTimeout(function () {
+        if (!window.__siteReady) document.documentElement.classList.remove('js');
+      }, 7000);
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <div class="bg" aria-hidden="true">
+      <picture>
+        <source media="(orientation: portrait)" srcset={`${seq.mobile.path}0001.webp`} />
+        <img class="bg__poster" src={`${seq.desktop.path}0001.webp`} alt="" decoding="async" />
+      </picture>
+      <canvas id="seq"></canvas>
+      <div class="bg__shade"></div>
+      <div class="bg__vignette"></div>
+      <div class="bg__grain"></div>
+    </div>
+
+    <div class="loader" id="loader" role="status" aria-live="polite">
+      <svg class="loader__ring" viewBox="0 0 120 120" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" stroke-width="1" stroke-dasharray="4 8"></circle>
+        <circle cx="60" cy="60" r="36" stroke-width="1"></circle>
+        <path d="M60 0v24M60 96v24M0 60h24M96 60h24" stroke-width="1"></path>
+      </svg>
+      <p class="loader__num"><span class="sr-only">Loading </span><span id="loader-num">000</span></p>
+      <p class="label">Acquiring target</p>
+    </div>
+
+    <header class="top">
+      <a class="brand" href="#top" aria-label={`${site.name}, back to top`}>
+        <span class="brand__name wide">{site.name}</span>
+        <span class="brand__role">{site.role}</span>
+      </a>
+      <nav class="top__nav" aria-label="Sections">
+        {nav.slice(1, 5).map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+      <a class="btn btn--red top__cta" href={site.whatsapp} target="_blank" rel="noopener">
+        <Icon name="whatsapp" />
+        Let's talk
+      </a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span>
+        <b class="sr-only">Menu</b>
+      </button>
+    </header>
+
+    <nav class="menu" id="menu" aria-label="Sections">
+      {
+        nav.map((n, i) => (
+          <a href={n.href}>
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            {n.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="rail" aria-hidden="true">
+      <span class="rail__num" id="rail-num">0001</span>
+      <span class="rail__track"><span class="rail__fill" id="rail-fill"></span></span>
+      <span class="rail__num">{String(seq.desktop.count).padStart(4, '0')}</span>
+    </div>
+    <p class="chapter label" id="chapter" aria-hidden="true">00 — Target</p>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <div class="cta-bar">
+      <a class="btn btn--red" href={site.whatsapp} target="_blank" rel="noopener">
+        <Icon name="whatsapp" />
+        WhatsApp
+      </a>
+      <a class="btn" href={site.phoneHref}>
+        <Icon name="phone" />
+        Call
+      </a>
+    </div>
+
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>
